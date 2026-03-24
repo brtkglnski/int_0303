@@ -1,0 +1,48 @@
+<section>
+    <h2>Twoja gra Clicker</h2>
+    <p>Punkty: <strong id="points"><%= game.points %></strong></p>
+    <p>Wartosc klikniecia: <strong id="clickValue"><%= game.clickValue %></strong></p>
+    <p>Auto click / sekunda: <strong id="autoClickPerSecond"><%= game.autoClickPerSecond %></strong></p>
+
+    <form method="POST" action="/visits/click">
+        <button type="submit">Kliknij</button>
+    </form>
+
+    <h3>Ulepszenia</h3>
+
+    <form method="POST" action="/visits/upgrade/click">
+        <button type="submit" id="clickUpgradeButton">+1 do klikniecia (koszt: <%= game.clickUpgradeCost %>)</button>
+    </form>
+
+    <form method="POST" action="/visits/upgrade/auto">
+        <button type="submit" id="autoUpgradeButton">+1 auto/sek (koszt: <%= game.autoUpgradeCost %>)</button>
+    </form>
+</section>
+
+<script>
+    const pointsEl = document.getElementById('points');
+    const clickValueEl = document.getElementById('clickValue');
+    const autoClickPerSecondEl = document.getElementById('autoClickPerSecond');
+    const clickUpgradeButtonEl = document.getElementById('clickUpgradeButton');
+    const autoUpgradeButtonEl = document.getElementById('autoUpgradeButton');
+
+    async function loadState() {
+        try {
+            const response = await fetch('/visits/state', { cache: 'no-store' });
+            if (!response.ok) {
+                return;
+            }
+
+            const game = await response.json();
+            pointsEl.textContent = game.points;
+            clickValueEl.textContent = game.clickValue;
+            autoClickPerSecondEl.textContent = game.autoClickPerSecond;
+            clickUpgradeButtonEl.textContent = `+1 do klikniecia (koszt: ${game.clickUpgradeCost})`;
+            autoUpgradeButtonEl.textContent = `+1 auto/sek (koszt: ${game.autoUpgradeCost})`;
+        } catch (err) {
+           
+        }
+    }
+
+    setInterval(loadState, 500);
+</script>
